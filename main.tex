@@ -52,9 +52,9 @@
         \vspace*{2cm}
         {\Huge\bfseries Deep Learning Théorie, mise en œuvre et problèmes d’optimisation \par}
         \vspace{2cm}
-        {\Large Nom de l'étudiant : \hrulefill \par}
+        {\Large Nom de l'étudiant : LAMBARAA \par}
         \vspace{1cm}
-        {\Large Prénom de l'étudiant : \hrulefill \par}
+        {\Large Prénom de l'étudiant : Abdellah \par}
         \vfill
         {\large Année académique : 2025/2026 \par}
     \end{titlepage}
@@ -98,9 +98,34 @@ Répondez aux questions suivantes pour tester vos connaissances générales sur 
 
 Rédigez vos réponses ici (la partie des réponses doit être en bleu): 
 
-1) …
+\color{blue}
+1) \textbf{La remise à l'échelle} (Scaling) permet de ramener toutes les caractéristiques sur une plage de valeurs comparable (ex: 0 à 1 ou moyenne 0/écart-type 1). Sans cette étape, le gradient descendrait très lentement (car les contours de la fonction de coût seraient très étirés) et les variables ayant de grandes magnitudes numériques domineraient artificiellement l'apprentissage des poids.
 
-2) …
+2) \textbf{Le nettoyage des données} est crucial car les ANN sont sensibles au bruit. Les \textbf{valeurs manquantes} peuvent interrompre les calculs mathématiques (NaN) ou introduire des biais si elles sont mal imputées. Les \textbf{outliers} peuvent fausser la moyenne et l'écart-type lors de la standardisation, et forcer le modèle à s'ajuster à des points aberrants, dégradant ainsi la généralisation.
+
+3) \textbf{La sélection de features} vise à supprimer les variables redondantes ou non informatives. Cela permet de réduire le temps d'entraînement, de diminuer le risque d'\textbf{overfitting} et de rendre le modèle plus simple et interprétable. Des features non pertinentes agissent comme du "bruit" qui empêche le modèle de capturer les vrais signaux.
+
+4) Deux méthodes courantes pour la sélection de features sont : 
+\begin{itemize}
+    \item \textbf{La régularisation Lasso (L1)} : qui force certains coefficients à devenir nuls.
+    \item \textbf{Recursive Feature Elimination (RFE)} : qui supprime itérativement les variables les moins importantes.
+\end{itemize}
+
+5) Le \textbf{Label Encoding} convertit chaque catégorie en un entier (0, 1, 2...). Il est utilisé pour les variables \textbf{ordinales} (ayant un ordre logique). Le \textbf{One-Hot Encoding} crée des colonnes binaires pour chaque catégorie. Il est préférable pour les variables \textbf{nominales} (sans ordre) afin d'éviter que le modèle n'interprète une relation de supériorité inexistante (ex: Rouge < Bleu).
+
+6) Les \textbf{outliers} peuvent être détectés via des méthodes statistiques (Z-score, IQR) ou visuelles (Boxplots, Scatter plots). Les stratégies de traitement incluent : la \textbf{suppression} des individus, la \textbf{winsorisation} (plafonnement aux percentiles 5 et 95) ou l'imputation par la médiane.
+
+7) On divise les données pour évaluer la capacité de généralisation :
+\begin{itemize}
+    \item \textbf{Train} : Utilisé pour ajuster les poids du modèle.
+    \item \textbf{Validation} : Utilisé pour choisir les hyperparamètres et détecter l'overfitting.
+    \item \textbf{Test} : Utilisé uniquement à la fin pour estimer la performance réelle sur des données inconnues.
+\end{itemize}
+
+8) Le Lasso pénalise la magnitude des coefficients. Si les données ne sont pas standardisées, les variables ayant de petites échelles nécessiteront de grands coefficients, et seront donc plus sévèrement pénalisées par Lasso uniquement à cause de leur échelle, et non de leur importance réelle.
+
+9) \textbf{Exemple concret} : Si on encode les "Villes" par Label Encoding (Paris=1, Lyon=2, Casablanca=3), un ANN pourrait apprendre mathématiquement que $Paris + Lyon = Casablanca$, ou que Casablanca est trois fois "plus importante" que Paris, ce qui est absurde et dégrade la performance.
+\color{black}
 
 \subsection*{Exemple de code Lasso}
 \begin{lstlisting}[caption={Sélection de features avec Lasso}]
@@ -124,8 +149,18 @@ print('features eliminated:', (sel_.estimator_.coef_ == 0).sum())
     \item Pourquoi certaines features peuvent être éliminées par Lasso mais conservées par d’autres méthodes de sélection ?
 \end{enumerate}
 
+\subsection*{Réponses}
+\color{blue}
+\begin{enumerate}[label=\alph*)]
+    \item Ce code effectue une \textbf{sélection de caractéristiques automatique} en utilisant le modèle Lasso comme estimateur. Il identifie les variables dont les coefficients sont ramenés à zéro par la pénalisation L1 et les élimine du dataset.
+    \item L'intérêt de la \textbf{régularisation L1} réside dans sa capacité à produire des modèles "parcimonieux" (sparse). Contrairement à L2 (Ridge), la géométrie de la contrainte L1 encourage les coefficients des variables les moins explicatives à devenir exactement nuls, agissant ainsi comme un filtre intégré.
+    \item L'augmentation de \textbf{alpha} renforce la pénalité, ce qui entraîne l'élimination de plus de features. Inversement, un \texttt{alpha} très faible (proche de 0) conservera presque toutes les variables, se comportant comme une régression linéaire classique.
+    \item Lasso repose sur une hypothèse de \textbf{linéarité}. Une feature peut être éliminée si elle n'a pas de corrélation linéaire avec la cible, même si elle a une relation non-linéaire forte. D'autres méthodes (comme Random Forest) pourraient la conserver car elles gèrent mieux la non-linéarité.
+\end{enumerate}
+\color{black}
 
-section{Étape 2 : Questions autour des ANN}
+
+\section{Étape 2 : Questions autour des ANN}
 
 \subsection*{Questions}
 
@@ -148,9 +183,22 @@ section{Étape 2 : Questions autour des ANN}
 \subsection*{Réponses}
 Rédigez vos réponses ici (la partie des réponses doit être en bleu): 
 
-1) …
-
-2) …
+\color{blue}
+\begin{enumerate}[label=\arabic*)]
+    \item \textbf{Non}, il n'y a pas toujours intérêt à avoir un réseau profond. Un réseau trop complexe sur un problème simple peut mener à un \textit{overfitting} et consommer inutilement des ressources de calcul.
+    \item \textbf{Non}, le Deep Learning n'est pas toujours la meilleure solution. Pour des données structurées de petite taille, des algorithmes classiques comme Random Forest ou XGBoost sont souvent plus performants et rapides.
+    \item Il faut tenir compte de l'\textbf{architecture} (nombre de couches/neurones), du choix de l'\textbf{optimiseur}, de la \textbf{fonction de perte}, et de la \textbf{qualité du prétraitement} des données.
+    \item Un \textbf{paramètre} (poids, biais) est appris par le modèle pendant l'entraînement. Un \textbf{hyperparamètre} (learning rate, batch size) est défini manuellement avant de lancer l'apprentissage.
+    \item La règle générale est d'utiliser \textbf{ReLU} pour les couches cachées. Les fonctions Sigmoid ou Softmax sont réservées à la couche de sortie pour la classification.
+    \item Un \textbf{optimizer} est l'algorithme (ex: Adam, SGD) qui ajuste les poids du réseau pour minimiser la fonction de perte en utilisant les gradients.
+    \item \textbf{Non}, augmenter les epochs n'assure pas un bon ajustement. Trop d'epochs entraînent un \textbf{overfitting} : le modèle mémorise le bruit des données d'entraînement au lieu d'apprendre des motifs généraux.
+    \item \textbf{Non}. Un excès de couches peut causer du \textbf{vanishing gradient} ou de l'overfitting. Un modèle trop profond est aussi plus difficile et long à faire converger.
+    \item Les causes sont un modèle trop complexe ou un manque de données. On l'évite avec le \textbf{Dropout}, la \textbf{régularisation L1/L2}, ou le \textbf{Early Stopping}.
+    \item Le \textbf{vanishing gradient} est le phénomène où les gradients deviennent extrêmement petits lors de la rétropropagation, empêchant les premières couches du réseau de se mettre à jour.
+    \item Causes : fonctions d'activation saturantes (Sigmoid/Tanh) et trop de couches. Solutions : utiliser \textbf{ReLU}, la \textbf{Batch Normalization} ou une meilleure initialisation des poids (He/Xavier).
+    \item Suivre la performance permet de détecter les problèmes (overfitting) en temps réel, d'ajuster les hyperparamètres et de garantir que le modèle répond aux besoins réels.
+\end{enumerate}
+\color{black}
 
 
 \section{Étape 3 : ANN reproduisant Lasso}
@@ -186,22 +234,47 @@ model.fit(X_train, y_train, epochs=100, batch_size=32, validation_split=0.2)
     \item Expérimentez différents coefficients de régularisation L1 et notez leur effet sur les poids et la sélection de features.
     \item Ajouter le code pour visualise la performance du modèle 
     \item Proposez une stratégie pour éviter l’overfitting dans ce réseau ANN.
-    
-    \item Comparez les performances avec le modèle Lasso (MSE, RMSE, R2) en se bsant sur les résultats de fichier (04-machine-learning-pipeline-model-training.ipynb)
-    \item créer un réseau de neurones avec 10 couches cachées, chaque couche cachée contient 10 neurones.
-    \begin{itemize}
-   
-    \item avant de créer et de tester le modèle, est ce que cette architecture peut garantir une bonne performance
-    \item expliquer comment le vanishing gradient peut avoir lieu et commen l'éviter
-    \item expliquer comment l'over fitting peut avoir lieu et commen l'éviter
-    
-    
-    \end{enumerate}
-    
-
-    
-    
+    \item Comparez les performances avec le modèle Lasso (MSE, RMSE, R2) en se basant sur les résultats de fichier (04-machine-learning-pipeline-model-training.ipynb)
+    \item Créer un réseau de neurones avec 10 couches cachées, chaque couche cachée contient 10 neurones. Expliquez l'impact sur la performance, le vanishing gradient et l'overfitting.
 \end{enumerate}
+
+\subsection*{Réponses}
+\color{blue}
+\begin{enumerate}[label=\arabic*)]
+    \item L'ajout d'une \textbf{seconde couche cachée} permet au modèle d'apprendre des représentations plus abstraites. Cependant, sur un dataset simple, cela peut augmenter le temps d'entraînement et le risque d'overfitting sans gain réel de performance.
+    \item Un coefficient de régularisation \textbf{L1 élevé} simplifie drastiquement le modèle en forçant plus de poids à zéro, mais peut mener au \textit{underfitting}. Un coefficient \textbf{très faible} laisse le modèle utiliser toutes les features, risquant l'overfitting.
+    \item \textbf{Code de visualisation :}
+\begin{lstlisting}[language=Python, caption={Visualisation des courbes d'apprentissage}]
+import matplotlib.pyplot as plt
+
+# Après l'entraînement (model.fit)
+history = model.history
+plt.plot(history.history['loss'], label='train_loss')
+plt.plot(history.history['val_loss'], label='val_loss')
+plt.title('Évolution de la Perte (MSE)')
+plt.xlabel('Epochs')
+plt.ylabel('Loss')
+plt.legend()
+plt.show()
+\end{lstlisting}
+
+    \item Pour éviter l'overfitting, on peut utiliser :
+    \begin{itemize}
+        \item Des couches de \textbf{Dropout} (ex: 20\%).
+        \item Le \textbf{Early Stopping} pour arrêter l'entraînement dès que la perte de validation remonte.
+        \item La \textbf{Batch Normalization}.
+    \end{itemize}
+
+    \item En comparant avec le Lasso du notebook, l'ANN peut obtenir un \textbf{MSE plus faible} s'il y a des relations non-linéaires complexes, mais le Lasso reste souvent plus interprétable et robuste si la relation est majoritairement linéaire.
+
+    \item \textbf{Réseau à 10 couches :}
+    \begin{itemize}
+        \item \textbf{Performance} : Non, une telle profondeur est excessive pour ce problème. Cela va engendrer un overfitting massif.
+        \item \textbf{Vanishing Gradient} : Avec 10 couches, le signal s'estompe. \textit{Solution} : Utiliser \textbf{ReLU}, l'initialisation de \textbf{He} et la \textbf{Batch Normalization}.
+        \item \textbf{Overfitting} : Le modèle a trop de paramètres. \textit{Solution} : Réduire le nombre de couches ou utiliser une forte régularisation/dropout.
+    \end{itemize}
+\end{enumerate}
+\color{black}
 
 
 
@@ -209,64 +282,42 @@ model.fit(X_train, y_train, epochs=100, batch_size=32, validation_split=0.2)
 
 \section*{Objectif général}
 
-Cette partie constitue le projet final du module \textit{Deep Learning}.  
-L’objectif est de permettre à l’étudiant de mettre en pratique l’ensemble des notions étudiées tout au long du cours, notamment :
-
-\begin{itemize}
-    \item la préparation avancée des données ;
-    \item la détection et la résolution des problèmes récurrents des réseaux neuronaux artificiels (ANN) ;
-    \item la construction, l’entraînement et l’optimisation d’un modèle Deep Learning complet ;
-    \item l’analyse des résultats et la rédaction d’un rapport technique conforme aux bonnes pratiques.
-\end{itemize}
-
-Chaque étudiant doit réaliser un mini-projet encadré, aboutissant à un modèle fonctionnel et à un rapport final.
+\color{blue}
+Ce projet constitue la mise en pratique des notions de Deep Learning sur le dataset \textit{House Prices}. L'objectif est de construire un modèle ANN performant en suivant un pipeline rigoureux : préparation des données, gestion de l'overfitting, et optimisation de l'architecture pour surpasser une baseline linéaire.
+\color{black}
 
 \section{Consignes du projet}
 
 \subsection{1. Recherche d’un dataset}
 
-L’étudiant doit identifier et sélectionner un dataset suffisamment complexe pour justifier l’utilisation d’un réseau de neurones.  
-Le dataset choisi doit idéalement comporter :
-
-\begin{itemize}
-    \item des variables numériques et catégoriques ;
-    \item des valeurs manquantes ou aberrantes (outliers) ;
-    \item un nombre de features permettant d’appliquer des techniques de feature engineering ;
-    \item une difficulté suffisante pour qu’un ANN soit pertinent.
-\end{itemize}
-
-Les sources possibles incluent : Kaggle, UCI Machine Learning Repository, OpenML, ou toute base de données publique pertinente.
+\color{blue}
+Le dataset sélectionné est le \textbf{Ames Housing Dataset} (disponible sur Kaggle). Il contient 1460 observations et 79 variables explicatives (numériques et catégoriques) décrivant presque tous les aspects des maisons résidentielles à Ames, Iowa. Ce dataset est idéal car il nécessite un nettoyage complexe (valeurs manquantes, outliers) et un feature engineering avancé.
+\color{black}
 
 \subsection{2. Application rigoureuse des notions vues dans le cours}
 
-L’étudiant doit démontrer sa capacité à reproduire les bonnes pratiques présentées dans les séances théoriques et pratiques, ainsi que dans le projet d’exemple fourni (House Prices).
-
-Les étapes suivantes doivent obligatoirement apparaître dans le projet :
-
+\color{blue}
 \begin{enumerate}
-    \item Exploration initiale (EDA) : statistiques descriptives, visualisations, distribution des variables.
-    \item Nettoyage des données : gestion des valeurs manquantes, outliers, incohérences.
-    \item Encodage des variables catégoriques : one-hot encoding ou label encoding justifié.
-    \item Normalisation ou standardisation selon le type de modèle choisi.
-    \item Sélection de features : Lasso, mutual information, sélection par importance, etc.
-    \item Construction du dataset final : division train / validation / test.
+    \item \textbf{Exploration initiale (EDA)} : Visualisation des distributions (log-transformation de \textit{SalePrice}) et analyse des corrélations.
+    \item \textbf{Nettoyage des données} : Imputation de \textit{LotFrontage} par la médiane et des variables catégoriques par \textit{None} ou leur mode.
+    \item \textbf{Encodage} : Utilisation du \textit{Monotonic Encoding} pour transformer les variables qualitatives en relations numériques cohérentes avec le prix.
+    \item \textbf{Normalisation} : Mise à l'échelle via \textit{MinMaxScaler} pour stabiliser l'entraînement de l'ANN.
+    \item \textbf{Sélection de features} : Utilisation de \textit{Lasso} ($\alpha=0.001$) pour identifier les 81 variables les plus prédictives.
+    \item \textbf{Dataset final} : Division robuste en Train, Validation (via \textit{validation\_split}) et Test.
 \end{enumerate}
+\color{black}
 
 \subsection{3. Prise en compte des problèmes récurrents en Deep Learning}
 
-L’étudiant doit montrer qu’il comprend et qu’il sait gérer les principaux défis des réseaux neuronaux :
-
+\color{blue}
 \begin{itemize}
-    \item \textbf{Surapprentissage (overfitting)} : utilisation de dropout, régularisation, early stopping, augmentation des données si applicable.
-    \item \textbf{Sous-apprentissage (underfitting)} : ajustement de l’architecture, augmentation de la capacité du modèle.
-    \item \textbf{Vanishing/Exploding gradients} : choix des fonctions d’activation, normalisation, initialisation des poids.
-    \item \textbf{Choix de l’architecture} : nombre de couches, nombre de neurones, fonctions d'activation.
-    \item \textbf{Choix de l’optimiseur} : SGD, Adam, RMSProp… justification requise.
-    \item \textbf{Hyperparamètres} : taux d’apprentissage, batch size, epochs.
-    \item \textbf{Visualisation des courbes d’apprentissage} : perte et précision.
+    \item \textbf{Surapprentissage (overfitting)} : Ajout d'une couche de \textit{Dropout} (20\%) et utilisation du \textit{Early Stopping} avec une patience de 10.
+    \item \textbf{Gradients} : Utilisation de la fonction d'activation \textit{ReLU} dans les couches cachées pour éviter le \textit{vanishing gradient}.
+    \item \textbf{Architecture} : Deux couches cachées (64 et 32 neurones) pour capturer les non-linéarités sans sur-paramétrer.
+    \item \textbf{Optimiseur} : \textit{Adam} pour son adaptation dynamique du learning rate.
+    \item \textbf{Visualisation} : Suivi des courbes de \textit{Loss} (MSE) sur les sets d'entraînement et de validation.
 \end{itemize}
-
-Chaque problème rencontré doit être expliqué et traité avec une solution appropriée.
+\color{black}
 
 \subsection{4. Livrable attendu : Rapport final}
 
