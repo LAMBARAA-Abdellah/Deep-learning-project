@@ -1,0 +1,315 @@
+\documentclass[12pt,a4paper]{book}
+
+% ------------ Packages -------------
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[french]{babel}
+\usepackage{geometry}
+\geometry{a4paper, left=25mm, right=25mm, top=25mm, bottom=25mm}
+\usepackage{graphicx}
+\usepackage{hyperref}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{amsmath}
+\usepackage{xcolor}
+
+\usepackage{enumitem}
+
+% ------------ Style du code Python -------------
+\definecolor{codebackground}{RGB}{248,248,255}
+\definecolor{codekeyword}{RGB}{0,0,180}
+\definecolor{codecomment}{RGB}{63,127,95}
+\definecolor{codestring}{RGB}{163,21,21}
+\definecolor{codenumber}{RGB}{128,0,0}
+
+\lstdefinestyle{pythonstyle}{
+    language=Python,
+    backgroundcolor=\color{codebackground},
+    basicstyle=\ttfamily\small,
+    keywordstyle=\color{codekeyword}\bfseries,
+    commentstyle=\color{codecomment}\itshape,
+    stringstyle=\color{codestring},
+    numberstyle=\tiny\color{codenumber},
+    numbers=left,
+    stepnumber=1,
+    numbersep=10pt,
+    showstringspaces=false,
+    breaklines=true,
+    tabsize=4,
+    captionpos=b,
+    frame=single,
+    inputencoding=utf8,
+    extendedchars=true
+}
+
+\lstset{style=pythonstyle}
+\renewcommand{\lstlistingname}{Code}
+
+% ------------ Page de garde -------------
+\newcommand{\studentpage}{
+    \begin{titlepage}
+        \centering
+        \vspace*{2cm}
+        {\Huge\bfseries Deep Learning Théorie, mise en œuvre et problèmes d’optimisation \par}
+        \vspace{2cm}
+        {\Large Nom de l'étudiant : \hrulefill \par}
+        \vspace{1cm}
+        {\Large Prénom de l'étudiant : \hrulefill \par}
+        \vfill
+        {\large Année académique : 2025/2026 \par}
+    \end{titlepage}
+}
+
+\begin{document}
+
+\studentpage
+
+\part{Exercice 1 : Généralités et mise en oeuvre}
+
+\section{Étape 1 : Préparation du dataset}
+
+
+\subsection*{Questions}
+
+Répondez aux questions suivantes pour tester vos connaissances générales sur le prétraitement des données pour un modèle ANN :
+
+\begin{enumerate}[label=\arabic*)]
+    \item À quoi sert la \textbf{remise à l'échelle (scaling / normalization / standardization)} des features et quels problèmes peuvent survenir si cette étape n’est pas réalisée ?
+    
+    \item Pourquoi est-il important de \textbf{nettoyer les données} avant l’entraînement d’un modèle ANN ? Donnez des exemples de problèmes causés par des valeurs manquantes ou des outliers.
+    
+    \item Expliquez l’intérêt de la \textbf{sélection de features} (feature selection) dans un projet de Machine Learning. Quelles conséquences peuvent avoir les features non pertinentes sur l’apprentissage du modèle ?
+
+        \item citer deux méthodes qui peuvent être utilisées pour le fetaure selection
+
+    \item Quelle est la différence entre l’\textbf{encodage one-hot} et le \textbf{label encoding} pour les variables catégoriques ? Dans quel cas choisir l’un plutôt que l’autre ?
+    
+    \item Comment détecter les \textbf{outliers} dans un dataset et quelles sont les stratégies pour les traiter ?
+    
+    \item Pourquoi divise-t-on les données en ensembles \textbf{train}, \textbf{validation} et \textbf{test} ? Quel rôle joue chaque ensemble ?
+    
+    \item Quelle est l’importance de standardiser ou normaliser les données avant de réaliser une \textbf{sélection de features} basée sur des méthodes comme Lasso ?
+    
+    \item Donnez un exemple concret de problème qui peut survenir si une variable catégorique est mal encodée avant d’être utilisée dans un ANN.
+\end{enumerate}
+
+\subsection*{Réponses}
+
+
+Rédigez vos réponses ici (la partie des réponses doit être en bleu): 
+
+1) …
+
+2) …
+
+\subsection*{Exemple de code Lasso}
+\begin{lstlisting}[caption={Sélection de features avec Lasso}]
+from sklearn.linear_model import Lasso
+from sklearn.feature_selection import SelectFromModel
+
+sel_ = SelectFromModel(Lasso(alpha=0.001, random_state=0))
+sel_.fit(X_train, y_train)
+
+selected_feats = X_train.columns[sel_.get_support()]
+print('total features:', X_train.shape[1])
+print('selected features:', len(selected_feats))
+print('features eliminated:', (sel_.estimator_.coef_ == 0).sum())
+\end{lstlisting}
+
+\subsection*{Questions}
+\begin{enumerate}[label=\alph*)]
+    \item que fait le code ci dessus.
+    \item Expliquez l’intérêt de la régularisation L1 pour la sélection de features.
+    \item Modifiez le paramètre \texttt{alpha} et observez l’effet sur le nombre de features sélectionnées.
+    \item Pourquoi certaines features peuvent être éliminées par Lasso mais conservées par d’autres méthodes de sélection ?
+\end{enumerate}
+
+
+section{Étape 2 : Questions autour des ANN}
+
+\subsection*{Questions}
+
+\begin{enumerate}[label=\arabic*)]
+    \item Est-ce qu'il y a toujours intérêt à avoir un réseau profond ?
+    \item Est-ce que le Deep Learning constitue toujours la meilleure solution ?
+    \item Pendant la création d'un modèle en Deep Learning, quels sont les éléments à tenir en compte ?
+    \item Quelle est la différence entre un \textbf{paramètre} et un \textbf{hyperparamètre} ?
+    \item Quelles sont les bonnes pratiques pour choisir les fonctions d'activation ?
+    \item Qu'est-ce qu'un \textbf{optimizer} ?
+    \item Est-ce que le fait d'augmenter le nombre d'\textbf{epochs} peut assurer un bon ajustement des paramètres ? Si non, quel effet peut entraîner ?
+    \item Est-ce que le fait d'augmenter le nombre de couches peut toujours assurer un bon modèle ? Si non, quel effet peut entraîner un réseau ayant un nombre de couches supérieur au nécessaire ?
+    \item Quelles sont les causes d'\textbf{overfitting} et comment l'éviter ?
+    \item Que représente le \textbf{vanishing gradient} ?
+    \item Quelles sont les causes du vanishing gradient et comment l'éviter ?
+    \item Quelle est l'interet de suivre la performance du modèle ?
+    
+\end{enumerate}
+
+\subsection*{Réponses}
+Rédigez vos réponses ici (la partie des réponses doit être en bleu): 
+
+1) …
+
+2) …
+
+
+\section{Étape 3 : ANN reproduisant Lasso}
+
+\subsection*{Objectifs}
+\begin{itemize}
+    \item Créer un réseau de neurones capable de reproduire le comportement de Lasso.
+    \item Utiliser une régularisation L1 sur la première couche pour filtrer les features.
+    \item Comparer les performances avec le modèle Lasso.
+\end{itemize}
+
+\subsection*{Exemple de code Keras}
+\begin{lstlisting}[caption={ANN avec régularisation L1}]
+from tensorflow.keras.models import Sequential
+from tensorflow.keras.layers import Dense
+from tensorflow.keras import regularizers
+
+model = Sequential()
+# Couche Lasso-like
+model.add(Dense(64, input_dim=X_train.shape[1],
+                activation='relu',
+                kernel_regularizer=regularizers.l1(0.001)))
+# Couche de sortie
+model.add(Dense(1, activation='linear'))
+
+model.compile(optimizer='adam', loss='mse')
+model.fit(X_train, y_train, epochs=100, batch_size=32, validation_split=0.2)
+\end{lstlisting}
+
+\subsection*{Questions}
+\begin{enumerate}[label=\arabic*)]
+    \item Ajoutez une seconde couche cachée et comparez la performance avec et sans cette couche.
+    \item Expérimentez différents coefficients de régularisation L1 et notez leur effet sur les poids et la sélection de features.
+    \item Ajouter le code pour visualise la performance du modèle 
+    \item Proposez une stratégie pour éviter l’overfitting dans ce réseau ANN.
+    
+    \item Comparez les performances avec le modèle Lasso (MSE, RMSE, R2) en se bsant sur les résultats de fichier (04-machine-learning-pipeline-model-training.ipynb)
+    \item créer un réseau de neurones avec 10 couches cachées, chaque couche cachée contient 10 neurones.
+    \begin{itemize}
+   
+    \item avant de créer et de tester le modèle, est ce que cette architecture peut garantir une bonne performance
+    \item expliquer comment le vanishing gradient peut avoir lieu et commen l'éviter
+    \item expliquer comment l'over fitting peut avoir lieu et commen l'éviter
+    
+    
+    \end{enumerate}
+    
+
+    
+    
+\end{enumerate}
+
+
+
+\part{Projet de fin de module en Deep Learning}
+
+\section*{Objectif général}
+
+Cette partie constitue le projet final du module \textit{Deep Learning}.  
+L’objectif est de permettre à l’étudiant de mettre en pratique l’ensemble des notions étudiées tout au long du cours, notamment :
+
+\begin{itemize}
+    \item la préparation avancée des données ;
+    \item la détection et la résolution des problèmes récurrents des réseaux neuronaux artificiels (ANN) ;
+    \item la construction, l’entraînement et l’optimisation d’un modèle Deep Learning complet ;
+    \item l’analyse des résultats et la rédaction d’un rapport technique conforme aux bonnes pratiques.
+\end{itemize}
+
+Chaque étudiant doit réaliser un mini-projet encadré, aboutissant à un modèle fonctionnel et à un rapport final.
+
+\section{Consignes du projet}
+
+\subsection{1. Recherche d’un dataset}
+
+L’étudiant doit identifier et sélectionner un dataset suffisamment complexe pour justifier l’utilisation d’un réseau de neurones.  
+Le dataset choisi doit idéalement comporter :
+
+\begin{itemize}
+    \item des variables numériques et catégoriques ;
+    \item des valeurs manquantes ou aberrantes (outliers) ;
+    \item un nombre de features permettant d’appliquer des techniques de feature engineering ;
+    \item une difficulté suffisante pour qu’un ANN soit pertinent.
+\end{itemize}
+
+Les sources possibles incluent : Kaggle, UCI Machine Learning Repository, OpenML, ou toute base de données publique pertinente.
+
+\subsection{2. Application rigoureuse des notions vues dans le cours}
+
+L’étudiant doit démontrer sa capacité à reproduire les bonnes pratiques présentées dans les séances théoriques et pratiques, ainsi que dans le projet d’exemple fourni (House Prices).
+
+Les étapes suivantes doivent obligatoirement apparaître dans le projet :
+
+\begin{enumerate}
+    \item Exploration initiale (EDA) : statistiques descriptives, visualisations, distribution des variables.
+    \item Nettoyage des données : gestion des valeurs manquantes, outliers, incohérences.
+    \item Encodage des variables catégoriques : one-hot encoding ou label encoding justifié.
+    \item Normalisation ou standardisation selon le type de modèle choisi.
+    \item Sélection de features : Lasso, mutual information, sélection par importance, etc.
+    \item Construction du dataset final : division train / validation / test.
+\end{enumerate}
+
+\subsection{3. Prise en compte des problèmes récurrents en Deep Learning}
+
+L’étudiant doit montrer qu’il comprend et qu’il sait gérer les principaux défis des réseaux neuronaux :
+
+\begin{itemize}
+    \item \textbf{Surapprentissage (overfitting)} : utilisation de dropout, régularisation, early stopping, augmentation des données si applicable.
+    \item \textbf{Sous-apprentissage (underfitting)} : ajustement de l’architecture, augmentation de la capacité du modèle.
+    \item \textbf{Vanishing/Exploding gradients} : choix des fonctions d’activation, normalisation, initialisation des poids.
+    \item \textbf{Choix de l’architecture} : nombre de couches, nombre de neurones, fonctions d'activation.
+    \item \textbf{Choix de l’optimiseur} : SGD, Adam, RMSProp… justification requise.
+    \item \textbf{Hyperparamètres} : taux d’apprentissage, batch size, epochs.
+    \item \textbf{Visualisation des courbes d’apprentissage} : perte et précision.
+\end{itemize}
+
+Chaque problème rencontré doit être expliqué et traité avec une solution appropriée.
+
+\subsection{4. Livrable attendu : Rapport final}
+
+L’étudiant doit produire un rapport structuré et complet, similaire au prototype fourni (\textit{deep\_learning\_price\_house\_prediction\_ann.pdf}).  
+Le rapport doit contenir au minimum :
+
+\begin{enumerate}
+    \item \textbf{Introduction} : présentation du dataset, du problème et des objectifs.
+    \item \textbf{Méthodologie} : description détaillée de toutes les étapes de prétraitement et de préparation.
+    \item \textbf{Modélisation ANN} :
+    \begin{itemize}
+        \item architecture choisie ;
+        \item justification des choix techniques ;
+        \item implémentation étape par étape.
+    \end{itemize}
+    \item \textbf{Entraînement et optimisation} :
+    \begin{itemize}
+        \item courbes d’apprentissage ;
+        \item réglage des hyperparamètres ;
+        \item gestion des problèmes rencontrés.
+    \end{itemize}
+    \item \textbf{Évaluation} :
+    \begin{itemize}
+        \item métriques pertinentes ;
+        \item comparaison avec une baseline (Lasso, régression linéaire, modèle simple).
+    \end{itemize}
+    \item \textbf{Conclusion et perspectives}.
+\end{enumerate}
+
+Le rapport doit être clair, structuré, rédigé correctement, et illustré par des figures, des tableaux et des graphiques.  
+Tout code présenté doit être lisible, correctement commenté et fonctionnel.
+
+\section*{Critères d’évaluation}
+
+\begin{itemize}
+    \item Qualité de la préparation des données : 25\%
+    \item Pertinence et rigueur de la modélisation ANN : 35\%
+    \item Capacité à résoudre les problèmes récurrents : 20\%
+    \item Clarté et qualité du rapport final : 20\%
+\end{itemize}
+
+L’évaluation prend en compte la compréhension, la méthodologie, la rigueur scientifique et la capacité à justifier les choix techniques.
+
+
+
+\end{document}
